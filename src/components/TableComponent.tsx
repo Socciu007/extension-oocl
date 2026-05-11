@@ -12,10 +12,9 @@ interface Props {
   pageSize?: number;
   total: number;
   onPageChange: (page: number) => void;
-  onPageSizeChange?: (pageSize: number) => void;
 }
 
-const TableComponent: React.FC<Props> = ({ columns, data, page, pageSize, total, onPageChange, onPageSizeChange }) => {
+const TableComponent: React.FC<Props> = ({ columns, data, page, pageSize, total, onPageChange }) => {
   const totalPages = Math.ceil(total / (pageSize || 10))
   return (
     <div className="w-full">

@@ -2,8 +2,8 @@ import axios from 'axios'
 
 // Fetch truck data
 const fetchTruckData = async () => {
-  const url = 'http://localhost:3001/vn/yitong/truckCompany'
-  // const url2 = 'https://www.dadaex.cn/api/vn/yitong/truckCompany'
+  // const url = 'http://localhost:3001/vn/yitong/truckCompany'
+  const url = 'https://www.dadaex.cn/api/vn/yitong/truckCompany'
   try {
     const res = await axios.get(url)
     return res.data
@@ -14,7 +14,7 @@ const fetchTruckData = async () => {
 
 // Fetch order data for ONE company
 const fetchOrderData = async ({page, pageSize, blNo}: {page: number, pageSize: number, blNo: string}) => {
-  const url = `http://localhost:3001/vn/eir/order?page=${page}&pageSize=${pageSize}&shipCompany=30&blNo=${blNo}`
+  const url = `https://www.dadaex.cn/api/vn/eir/order?page=${page}&pageSize=${pageSize}&shipCompany=30&blNo=${blNo}`
   // const url2 = 'https://www.dadaex.cn/api/vn/eir/order'
   try {
     const res = await axios.get(url)
@@ -26,7 +26,7 @@ const fetchOrderData = async ({page, pageSize, blNo}: {page: number, pageSize: n
 
 // Update order data
 const updateOrderData = async ({blNo, trailerCompany}: {blNo: string, trailerCompany: number}) => {
-  const url = 'http://localhost:3001/vn/yitong/truckCompany'
+  const url = 'https://www.dadaex.cn/api/vn/yitong/truckCompany'
   try {
     const data = {
       blNo,
