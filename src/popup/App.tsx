@@ -131,7 +131,7 @@ export default function App() {
           classNameProps={`mt-2 ${truckLoading.total > 0 ? "bg-[#ccc]" : "bg-[#277fbc]"} px-4 py-2`}
         />
       </div>
-      <div id="result"></div>
+      <div id="result" className="mt-1"></div>
     </div>
   );
 }
