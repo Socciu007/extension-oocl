@@ -18,6 +18,7 @@ export default function App() {
       return
     }
 
+    let count = 0
     const getOrderData = await getYitongOrderDataDb()
     const { rows, total } = await getYitongOrderData(cookies, { page: 1, rows: 100 })
     const totalRows = total - (getOrderData?.orders?.length || 0)
@@ -28,6 +29,7 @@ export default function App() {
         rows.map((o: any) => ({ ...o, statusTruck: 0, statusTruckEb: 0 }))
       )
       console.log("resultSave", resultSave)
+      count += resultSave?.result?.added || 0
       setLoading((prev) => ({
         ...prev,
         count: prev.count + (resultSave?.result?.added || 0),
@@ -42,10 +44,16 @@ export default function App() {
           rowsTemp.map((o: any) => ({ ...o, statusTruck: 0, statusTruckEb: 0 }))
         )
         console.log(`resultSave${i}`, resultSave)
+        count += resultSave?.result?.added || 0
         setLoading((prev) => ({ ...prev, count: prev.count + (resultSave?.result?.added || 0) }))
       }
     }
     showToast(`Finish scraped yitong orders`, "success")
+    const resultElement: HTMLElement | null = document.getElementById("result")
+    if (resultElement) {
+      resultElement.textContent = ""
+      resultElement.textContent = `Scraped ${count} new orders from yitong!`
+    }
     setLoading({ count: 0, total: 0 })
   }
 
@@ -56,6 +64,8 @@ export default function App() {
       showToast("Please login to the system!", "warning")
       return
     }
+
+    let truckFilled: string[] = [];
     const getOrderData = await getYitongOrderDataDb()
     setTruckLoading({ count: 0, total: getOrderData?.orders?.length || 0 })
     for (let i = 0; i < getOrderData?.orders?.length; i++) {
@@ -79,9 +89,19 @@ export default function App() {
         // Fill truck for yitong order on website
         const resultFill = await fillTruckForYitongOrder(cookies, { truckCode: truckCode?.value, bookingNo: order?.bookingNo })
         console.log("resultFill", resultFill)
-        if (resultFill?.success === 'Y') await updateYitongOrderDataDb({ bookingNo: order?.bookingNo, statusTruck: 1, statusTruckEb: 1 }) // 1: Truck filled
+        if (resultFill?.success === 'Y') {
+          truckFilled.push(order?.bookingNo)
+          await updateYitongOrderDataDb({ bookingNo: order?.bookingNo, statusTruck: 1, statusTruckEb: 1 }) // 1: Truck filled
+        }
       }
       setTruckLoading((prev) => ({ ...prev, count: prev.count + 1 }))
+    }
+
+    // Show result on popup and noification
+    const resultElement: HTMLElement | null = document.getElementById("result")
+    if (resultElement) {
+      resultElement.textContent = ""
+      resultElement.textContent = `Filled truck for ${truckFilled.length} yitong orders: ${truckFilled.join(", ")}`
     }
     showToast(`Finish fill truck for yitong orders!`, "success")
     setTruckLoading({ count: 0, total: 0 })
@@ -111,6 +131,7 @@ export default function App() {
           classNameProps={`mt-2 ${truckLoading.total > 0 ? "bg-[#ccc]" : "bg-[#277fbc]"} px-4 py-2`}
         />
       </div>
+      <div id="result"></div>
     </div>
   );
 }

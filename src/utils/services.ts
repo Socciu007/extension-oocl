@@ -91,7 +91,7 @@ const fillTruckForYitongOrder = async (cookie: string, params: any) => {
 // http://localhost:3000/moneyapi
 // Save yitong order data to database
 const saveYitongOrderData = async (data: any) => {
-  const url = 'https://vn2.dadaex.cn/api/moneyapi/yitong'
+  const url = 'http://localhost:3000/moneyapi/yitong'
   try {
     const res = await axios.post(url, data)
     return res.data
@@ -102,7 +102,7 @@ const saveYitongOrderData = async (data: any) => {
 
 // Get data yitong order from database
 const getYitongOrderDataDb = async () => {
-  const url = 'https://vn2.dadaex.cn/api/moneyapi/yitong'
+  const url = 'http://localhost:3000/moneyapi/yitong'
   try {
     const res = await axios.get(url)
     return res.data
