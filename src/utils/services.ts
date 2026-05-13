@@ -13,7 +13,7 @@ const fetchTruckData = async () => {
 }
 
 // Fetch order data for ONE company
-const fetchOrderData = async ({page, pageSize, blNo}: {page: number, pageSize: number, blNo: string}) => {
+const fetchOrderData = async ({ page, pageSize, blNo }: { page: number, pageSize: number, blNo: string }) => {
   const url = `https://www.dadaex.cn/api/vn/eir/order?page=${page}&pageSize=${pageSize}&shipCompany=30&blNo=${blNo}`
   // const url2 = 'https://www.dadaex.cn/api/vn/eir/order'
   try {
@@ -25,7 +25,7 @@ const fetchOrderData = async ({page, pageSize, blNo}: {page: number, pageSize: n
 }
 
 // Update order data
-const updateOrderData = async ({blNo, trailerCompany}: {blNo: string, trailerCompany: number}) => {
+const updateOrderData = async ({ blNo, trailerCompany }: { blNo: string, trailerCompany: number }) => {
   const url = 'https://www.dadaex.cn/api/vn/yitong/truckCompany'
   try {
     const data = {
@@ -39,6 +39,7 @@ const updateOrderData = async ({blNo, trailerCompany}: {blNo: string, trailerCom
   }
 }
 
+// Yitong WEP API
 // Get yitong order data from eptrade
 const getYitongOrderData = async (cookie: string, params: any) => {
   const url = 'https://www.eptrade.cn/epb/cdus.html?method=search1'
@@ -101,8 +102,8 @@ const saveYitongOrderData = async (data: any) => {
 }
 
 // Get data yitong order from database
-const getYitongOrderDataDb = async () => {
-  const url = 'https://vn2.dadaex.cn/api/moneyapi/yitong'
+const getYitongOrderDataDb = async (status: string | undefined) => {
+  const url = status === '2' ? `https://vn2.dadaex.cn/api/moneyapi/yitong?status=${status}` : `https://vn2.dadaex.cn/api/moneyapi/yitong`
   try {
     const res = await axios.get(url)
     return res.data
@@ -112,8 +113,8 @@ const getYitongOrderDataDb = async () => {
 }
 
 // Update yitong order data to database
-const updateYitongOrderDataDb = async ({ bookingNo, statusTruck, statusTruckEb }: { bookingNo: string, statusTruck: number, statusTruckEb: number}) => {
-  const url = 'https://vn2.dadaex.cn/api/moneyapi/yitong' // http://localhost:3000/moneyapi
+const updateYitongOrderDataDb = async ({ bookingNo, statusTruck, statusTruckEb }: { bookingNo: string, statusTruck: number, statusTruckEb: number }) => {
+  const url = 'https://vn2.dadaex.cn/api/moneyapi/yitong'
   try {
     const res = await axios.patch(url, {
       bookingNo,

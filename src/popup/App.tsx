@@ -19,7 +19,7 @@ export default function App() {
     }
 
     let count = 0
-    const getOrderData = await getYitongOrderDataDb()
+    const getOrderData = await getYitongOrderDataDb('0')
     const { rows, total } = await getYitongOrderData(cookies, { page: 1, rows: 100 })
     const totalRows = total - (getOrderData?.orders?.length || 0)
     setLoading({ count: 0, total: totalRows })
@@ -66,7 +66,7 @@ export default function App() {
     }
 
     let truckFilled: string[] = [];
-    const getOrderData = await getYitongOrderDataDb()
+    const getOrderData = await getYitongOrderDataDb('2')
     setTruckLoading({ count: 0, total: getOrderData?.orders?.length || 0 })
     for (let i = 0; i < getOrderData?.orders?.length; i++) {
       const order = getOrderData?.orders[i]
