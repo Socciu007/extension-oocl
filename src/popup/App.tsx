@@ -7,7 +7,7 @@ import { fetchOrderData, getYitongOrderData, saveYitongOrderData, getYitongOrder
 
 export default function App() {
   const [loading, setLoading] = useState({count: 0, total: 0})
-  const [truckLoading, setTruckLoading] = useState({count: 0, total: 0})
+  const [truckLoading, setTruckLoading] = useState({count: 0, total: 0, successOrders: [] as string[]})
 
   // Handle scrape button click
   const handleStart = async () => {
@@ -67,7 +67,7 @@ export default function App() {
 
     let truckFilled: string[] = [];
     const getOrderData = await getYitongOrderDataDb('2')
-    setTruckLoading({ count: 0, total: getOrderData?.orders?.length || 0 })
+    setTruckLoading({ count: 0, total: getOrderData?.orders?.length || 0, successOrders: [] })
     for (let i = 0; i < getOrderData?.orders?.length; i++) {
       const order = getOrderData?.orders[i]
       if (!order.bookingNo) {
@@ -78,7 +78,7 @@ export default function App() {
       const { data } = await fetchOrderData({ page: 1, pageSize: 10, blNo: order.bookingNo })
       console.log("data", data[0]?.order)
       if (data.length === 0 || !data[0]?.order?.trailerCompany) {
-        setTruckLoading((prev) => ({ ...prev, count: prev.count + 1 }))
+        setTruckLoading((prev) => ({ ...prev, count: prev.count + 1, successOrders: [] }))
         await updateYitongOrderDataDb({ bookingNo: order?.bookingNo, statusTruck: 0, statusTruckEb: 2 }) // 2: No truck found
         continue
       }
@@ -92,9 +92,11 @@ export default function App() {
         if (resultFill?.success === 'Y') {
           truckFilled.push(order?.bookingNo)
           await updateYitongOrderDataDb({ bookingNo: order?.bookingNo, statusTruck: 1, statusTruckEb: 1 }) // 1: Truck filled
+          setTruckLoading((prev) => ({ ...prev, count: prev.count + 1, successOrders: [...prev.successOrders, order?.bookingNo] }))
+        } else {
+          setTruckLoading((prev) => ({ ...prev, count: prev.count + 1, successOrders: prev.successOrders }))
         }
       }
-      setTruckLoading((prev) => ({ ...prev, count: prev.count + 1 }))
     }
 
     // Show result on popup and noification
@@ -104,7 +106,7 @@ export default function App() {
       resultElement.textContent = `Filled truck for ${truckFilled.length} yitong orders: ${truckFilled.join(", ")}`
     }
     showToast(`Finish fill truck for yitong orders!`, "success")
-    setTruckLoading({ count: 0, total: 0 })
+    setTruckLoading({ count: 0, total: 0, successOrders: [] })
   }
   return (
     <div className="mb-2">
@@ -130,6 +132,9 @@ export default function App() {
           id="truck"
           classNameProps={`mt-2 ${truckLoading.total > 0 ? "bg-[#ccc]" : "bg-[#277fbc]"} px-4 py-2`}
         />
+      </div>
+      <div className="mt-2">
+        {truckLoading.successOrders.length > 0 && `Success orders: ${truckLoading.successOrders.join(", ")}`}
       </div>
       <div id="result" className="mt-1"></div>
     </div>
