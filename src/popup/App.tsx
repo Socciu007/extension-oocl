@@ -161,7 +161,7 @@ export default function App() {
                 ?.textContent;
 
               data.push({
-                blNo: `OOLU${ebNo}`,
+                blNo: ebNo.includes("OOLU") ? ebNo : `OOLU${ebNo}`,
                 event: eventText?.trim()?.split("\\n")[0] || "",
                 yard: yardText?.trim() || "",
                 location: locationText?.trim()?.split("\\n")[0] || "",
